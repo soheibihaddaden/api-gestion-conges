@@ -1,0 +1,10 @@
+# requirements-dev.txt : dépendances pour DÉVELOPPER (tests), en plus de celles de production.
+# Installation : pip install -r requirements-dev.txt
+
+# "-r" veut dire "installe aussi tout ce qui est listé dans ce fichier".
+-r requirements.txt
+# Framework de tests : découvre et lance les fonctions test_*.
+pytest==9.2.0
+# Client HTTP utilisé en coulisses par le TestClient de FastAPI/Starlette pour appeler l'API.
+# (Starlette 1.x utilise httpx2, le successeur de httpx.)
+httpx2==2.18.1

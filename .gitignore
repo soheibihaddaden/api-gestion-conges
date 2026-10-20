@@ -1,0 +1,29 @@
+# .gitignore : liste des fichiers et dossiers que Git doit ignorer (jamais commités).
+# Une ligne = un motif. Un "/" final désigne un dossier, "*" remplace n'importe quels caractères.
+
+# --- Environnement virtuel Python (les dépendances installées sur TA machine) ---
+.venv/
+# Autre nom fréquemment utilisé pour l'environnement virtuel.
+venv/
+
+# --- Fichiers générés automatiquement par Python ---
+# Dossiers de cache du bytecode (code Python pré-compilé).
+__pycache__/
+# Fichiers .pyc, .pyo et .pyd ([cod] = un des caractères c, o ou d).
+*.py[cod]
+
+# --- Fichiers générés par les outils de test ---
+# Cache de PyTest (mémorise par exemple les tests qui ont échoué la dernière fois).
+.pytest_cache/
+# Données et rapport HTML de couverture de code (si tu utilises pytest-cov plus tard).
+.coverage
+htmlcov/
+
+# --- Secrets ---
+# Le vrai fichier .env contient des mots de passe : il ne doit JAMAIS être commité.
+# On versionne à la place .env.example, qui sert de modèle sans vrais secrets.
+.env
+
+# --- Fichiers propres aux éditeurs de code ---
+.vscode/
+.idea/

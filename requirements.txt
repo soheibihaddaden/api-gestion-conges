@@ -1,0 +1,22 @@
+# requirements.txt : dépendances nécessaires pour FAIRE TOURNER l'API (production).
+# Installation : pip install -r requirements.txt
+# "==" fixe une version précise : tout le monde (toi, Docker, un collègue) installe exactement la même.
+
+# Framework web : déclare les routes, valide les données et génère la doc Swagger (/docs).
+fastapi==0.168.3
+# Serveur ASGI qui exécute l'application. [standard] ajoute des extras rapides (uvloop, httptools...).
+uvicorn[standard]==0.58.0
+# ORM : manipuler la base de données avec des classes Python au lieu d'écrire du SQL à la main.
+SQLAlchemy==2.1.10
+# Pilote PostgreSQL (psycopg version 3). [binary] = version précompilée, rien à compiler.
+psycopg[binary]==3.3.10
+# Charge la configuration depuis les variables d'environnement et le fichier .env.
+pydantic-settings==2.16.4
+# Permet à Pydantic de valider le format des adresses e-mail (type EmailStr).
+email-validator==2.4.0
+# Création et vérification des JSON Web Tokens (JWT).
+PyJWT==2.15.1
+# Hachage des mots de passe. [argon2] installe Argon2, l'algorithme recommandé aujourd'hui.
+pwdlib[argon2]==0.4.2
+# Permet à FastAPI de lire les formulaires : le login OAuth2 envoie un formulaire, pas du JSON.
+python-multipart==0.0.36
