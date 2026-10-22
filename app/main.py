@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 # Les modules de routes (chacun contient un objet "router").
-from app.api.routes import auth
+from app.api.routes import auth, users
 from app.core.config import settings
 from app.db.init_db import init_db
 from app.db.session import engine
@@ -31,6 +31,7 @@ app = FastAPI(
 
 # Branchement des routeurs sur l'application.
 app.include_router(auth.router)
+app.include_router(users.router)
 
 
 # Route de santé : vérifier que l'API répond.
