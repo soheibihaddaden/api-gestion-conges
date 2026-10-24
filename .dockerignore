@@ -1,0 +1,15 @@
+# .dockerignore : fichiers à NE PAS envoyer à Docker lors du build (même syntaxe que .gitignore).
+# Avantages : build plus rapide, image plus légère, et aucun secret copié dans l'image.
+
+# Environnement virtuel local : l'image installe ses propres dépendances.
+.venv/
+# Caches Python.
+__pycache__/
+*.py[cod]
+# Historique Git : inutile pour faire tourner l'API.
+.git/
+# Secrets : passés au conteneur par docker compose (env_file), jamais copiés dans l'image.
+.env
+# Les tests ne font pas partie de l'image de production.
+tests/
+.pytest_cache/

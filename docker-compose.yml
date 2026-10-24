@@ -1,0 +1,65 @@
+# docker-compose.yml : décrit PLUSIEURS conteneurs qui fonctionnent ensemble.
+# Commande principale : docker compose up --build   (construit l'image puis démarre tout).
+# Les ${VARIABLE} sont remplacées par les valeurs du fichier .env situé à côté de ce fichier.
+
+# Liste des services (= des conteneurs).
+services:
+
+  # ---------- Service 1 : la base de données PostgreSQL ----------
+  db:
+    # Image officielle PostgreSQL 17, variante Alpine (Linux très léger). Pas de Dockerfile :
+    # l'image est téléchargée telle quelle depuis Docker Hub.
+    image: postgres:17-alpine
+    # Variables lues par l'image postgres : au PREMIER démarrage (volume vide), elle crée
+    # cet utilisateur (super-utilisateur), avec ce mot de passe, et cette base de données.
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    # Volume nommé "postgres_data" monté là où PostgreSQL range ses fichiers.
+    # Sans volume, toutes les données seraient perdues à la suppression du conteneur.
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Publication de port "machine:conteneur" : le port 5432 du conteneur est joignable sur
+    # le port 5434 de ta machine (5434 : ni 5432 d'un PostgreSQL local, ni 5433 du projet stock ; pas de
+    # conflit si les projets tournent en même temps). Utile pour les tests, pour lancer l'API hors Docker,
+    # ou pour te connecter avec psql / DBeaver / pgAdmin.
+    ports:
+      - "5434:5432"
+    # Test de santé : Docker lance régulièrement pg_isready, qui répond OK quand PostgreSQL
+    # accepte les connexions. Le service passe alors à l'état "healthy".
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      # Toutes les 5 secondes...
+      interval: 5s
+      # ...chaque test doit répondre en moins de 5 secondes...
+      timeout: 5s
+      # ...et après 10 échecs d'affilée, le service est déclaré "unhealthy".
+      retries: 10
+    # Redémarre le conteneur s'il plante (sauf si on l'a arrêté nous-mêmes).
+    restart: unless-stopped
+
+  # ---------- Service 2 : l'API FastAPI ----------
+  api:
+    # Construit l'image à partir du Dockerfile présent dans le dossier courant (".").
+    build: .
+    # Injecte toutes les variables du fichier .env dans le conteneur (SECRET_KEY, etc.).
+    env_file: .env
+    # "environment" est prioritaire sur "env_file" : on écrase ici DATABASE_URL.
+    # Dans le réseau privé créé par Docker Compose, chaque service est joignable par son NOM :
+    # la base s'appelle donc "db" (et non localhost), et écoute sur son port interne 5432.
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    # Port 8001 de ta machine -> port 8000 du conteneur : http://localhost:8001 (8000 reste au projet stock).
+    ports:
+      - "8001:8000"
+    # Ordre de démarrage : attendre que "db" soit "healthy" (et pas seulement démarré)
+    # avant de lancer l'API, sinon init_db() échouerait en essayant de créer les tables.
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+# Déclaration des volumes nommés utilisés plus haut (Docker les crée et les gère).
+volumes:
+  postgres_data:
